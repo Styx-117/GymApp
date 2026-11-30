@@ -44,8 +44,8 @@ SET default_table_access_method = heap;
 CREATE TABLE public.asistencia (
     id_asistencia integer NOT NULL,
     codigo_socio character varying(20) NOT NULL,
-    fecha date DEFAULT CURRENT_DATE,
-    hora_entrada time without time zone,
+    fecha date NOT NULL DEFAULT CURRENT_DATE,
+    hora_entrada time without time zone NOT NULL,
     hora_salida time without time zone
 );
 
@@ -183,10 +183,10 @@ ALTER SEQUENCE public.cliente_id_cliente_seq OWNED BY public.cliente.id_cliente;
 CREATE TABLE public.ejercicio (
     id_ejercicio integer NOT NULL,
     nombre character varying(100) NOT NULL,
-    series integer,
-    repeticiones integer,
-    descanso_segundos integer,
-    grupo_muscular character varying(50)
+    series integer NOT NULL,
+    repeticiones integer NOT NULL,
+    descanso_segundos integer NOT NULL,
+    grupo_muscular character varying(50) NOT NULL
 );
 
 
@@ -300,10 +300,10 @@ ALTER SEQUENCE public.incidencia_id_incidencia_seq OWNED BY public.incidencia.id
 CREATE TABLE public.membresia (
     id_membresia integer NOT NULL,
     codigo_socio character varying(20) NOT NULL,
-    id_plan integer,
+    id_plan integer NOT NULL,
     fecha_inicio date NOT NULL,
     fecha_fin date NOT NULL,
-    estado character varying(20) DEFAULT 'ACTIVA'::character varying
+    estado character varying(20) NOT NULL DEFAULT 'ACTIVA'::character varying
 );
 
 
@@ -333,9 +333,9 @@ ALTER SEQUENCE public.membresia_id_membresia_seq OWNED BY public.membresia.id_me
 
 CREATE TABLE public.pago (
     id_pago integer NOT NULL,
-    id_membresia integer,
+    id_membresia integer NOT NULL,
     monto numeric(10,2) NOT NULL,
-    fecha_pago date DEFAULT CURRENT_DATE,
+    fecha_pago date NOT NULL DEFAULT CURRENT_DATE,
     metodo_pago character varying(20)
 );
 
@@ -434,9 +434,19 @@ ALTER SEQUENCE public.reserva_clase_id_reserva_seq OWNED BY public.reserva_clase
 CREATE TABLE public.rutina (
     id_rutina integer NOT NULL,
     codigo_socio character varying(20) NOT NULL,
-    nombre character varying(100),
-    fecha_asignacion date DEFAULT CURRENT_DATE,
+    nombre character varying(100) NOT NULL,
+    fecha_asignacion date NOT NULL DEFAULT CURRENT_DATE,
     id_entrenador integer
+);
+
+--
+-- Name: rutina_ejercicio; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.rutina_ejercicio (
+    id_rutina integer NOT NULL,
+    id_ejercicio integer NOT NULL,
+    orden integer NOT NULL
 );
 
 
@@ -824,6 +834,33 @@ ALTER TABLE ONLY public.pago
 ALTER TABLE ONLY public.reserva_clase
     ADD CONSTRAINT reserva_clase_id_clase_fkey FOREIGN KEY (id_clase) REFERENCES public.clase(id_clase);
 
+--
+-- Name: asistencia asistencia_codigo_socio_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.asistencia
+    ADD CONSTRAINT asistencia_codigo_socio_fkey FOREIGN KEY (codigo_socio) REFERENCES public.socio(codigo_socio);
+
+--
+-- Name: membresia membresia_codigo_socio_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.membresia
+    ADD CONSTRAINT membresia_codigo_socio_fkey FOREIGN KEY (codigo_socio) REFERENCES public.socio(codigo_socio);
+
+--
+-- Name: reserva_clase reserva_clase_codigo_socio_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.reserva_clase
+    ADD CONSTRAINT reserva_clase_codigo_socio_fkey FOREIGN KEY (codigo_socio) REFERENCES public.socio(codigo_socio);
+
+--
+-- Name: rutina rutina_codigo_socio_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.rutina
+    ADD CONSTRAINT rutina_codigo_socio_fkey FOREIGN KEY (codigo_socio) REFERENCES public.socio(codigo_socio);
 
 --
 -- Name: rutina rutina_id_entrenador_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
@@ -831,6 +868,43 @@ ALTER TABLE ONLY public.reserva_clase
 
 ALTER TABLE ONLY public.rutina
     ADD CONSTRAINT rutina_id_entrenador_fkey FOREIGN KEY (id_entrenador) REFERENCES public.entrenador(id_entrenador);
+
+--
+-- Name: rutina_ejercicio rutina_ejercicio_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.rutina_ejercicio
+    ADD CONSTRAINT rutina_ejercicio_pkey PRIMARY KEY (id_rutina, id_ejercicio);
+
+ALTER TABLE ONLY public.rutina_ejercicio
+    ADD CONSTRAINT rutina_ejercicio_orden_key UNIQUE (id_rutina, orden);
+
+ALTER TABLE ONLY public.rutina_ejercicio
+    ADD CONSTRAINT rutina_ejercicio_orden_check CHECK (orden > 0);
+
+ALTER TABLE ONLY public.rutina_ejercicio
+    ADD CONSTRAINT rutina_ejercicio_id_rutina_fkey FOREIGN KEY (id_rutina) REFERENCES public.rutina(id_rutina) ON DELETE CASCADE;
+
+ALTER TABLE ONLY public.rutina_ejercicio
+    ADD CONSTRAINT rutina_ejercicio_id_ejercicio_fkey FOREIGN KEY (id_ejercicio) REFERENCES public.ejercicio(id_ejercicio);
+
+ALTER TABLE ONLY public.asistencia
+    ADD CONSTRAINT asistencia_horas_check CHECK (hora_salida IS NULL OR (hora_entrada IS NOT NULL AND hora_salida >= hora_entrada));
+
+ALTER TABLE ONLY public.membresia
+    ADD CONSTRAINT membresia_fechas_check CHECK (fecha_fin >= fecha_inicio);
+
+ALTER TABLE ONLY public.membresia
+    ADD CONSTRAINT membresia_estado_check CHECK (estado IN ('ACTIVA','VENCIDA','POR_VENCER','CANCELADA'));
+
+ALTER TABLE ONLY public.plan
+    ADD CONSTRAINT plan_duracion_precio_check CHECK (duracion_meses > 0 AND precio >= 0);
+
+ALTER TABLE ONLY public.ejercicio
+    ADD CONSTRAINT ejercicio_datos_check CHECK (series > 0 AND repeticiones > 0 AND descanso_segundos >= 0);
+
+ALTER TABLE ONLY public.pago
+    ADD CONSTRAINT pago_datos_check CHECK (monto >= 0 AND (metodo_pago IS NULL OR metodo_pago IN ('EFECTIVO','TARJETA','TRANSFERENCIA')));
 
 
 --
@@ -840,6 +914,13 @@ ALTER TABLE ONLY public.rutina
 ALTER TABLE ONLY public.usuario
     ADD CONSTRAINT usuario_id_cliente_fkey FOREIGN KEY (id_cliente) REFERENCES public.cliente(id_cliente) ON DELETE SET NULL;
 
+CREATE INDEX asistencia_fecha_id_idx ON public.asistencia(fecha DESC,id_asistencia DESC);
+CREATE INDEX asistencia_socio_fecha_idx ON public.asistencia(codigo_socio,fecha DESC);
+CREATE UNIQUE INDEX asistencia_entrada_abierta_socio_idx ON public.asistencia(codigo_socio) WHERE hora_salida IS NULL;
+CREATE INDEX membresia_socio_inicio_idx ON public.membresia(codigo_socio,fecha_inicio DESC);
+CREATE INDEX membresia_fecha_fin_idx ON public.membresia(fecha_fin) WHERE estado <> 'CANCELADA';
+CREATE INDEX rutina_socio_fecha_idx ON public.rutina(codigo_socio,fecha_asignacion DESC);
+CREATE INDEX rutina_entrenador_idx ON public.rutina(id_entrenador) WHERE id_entrenador IS NOT NULL;
 
 --
 -- PostgreSQL database dump complete

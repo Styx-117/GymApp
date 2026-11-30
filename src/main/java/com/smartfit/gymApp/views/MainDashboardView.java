@@ -24,7 +24,7 @@ public class MainDashboardView extends JFrame {
         JLabel nombre=new JLabel("SMARTFIT SYSTEM");nombre.setForeground(UI.ACENTO);nombre.setFont(new Font("Segoe UI",Font.BOLD,16));marca.add(nombre);
         JLabel sede=new JLabel("Operación de sede · Ica");sede.setForeground(Color.LIGHT_GRAY);sede.setFont(new Font("Segoe UI",Font.PLAIN,11));marca.add(sede);lateral.add(marca,BorderLayout.NORTH);
         JPanel menu=new JPanel();menu.setOpaque(false);menu.setLayout(new BoxLayout(menu,BoxLayout.Y_AXIS));menu.setBorder(BorderFactory.createEmptyBorder(4,12,10,12));
-        for(String opcion:new String[]{"Inicio","Socios","Entrenadores","Clases","Reservas","Equipos","Incidencias","Auditoría","Consultas","Horarios"}) {
+        for(String opcion:new String[]{"Inicio","Socios","Membresías","Asistencia","Rutinas","Entrenadores","Clases","Reservas","Equipos","Incidencias","Auditoría","Consultas","Horarios"}) {
             JButton b=new JButton(opcion);b.setFont(new Font("Segoe UI",Font.BOLD,13));b.setForeground(Color.LIGHT_GRAY);b.setBackground(new Color(17,18,20));
             b.setHorizontalAlignment(SwingConstants.LEFT);b.setBorder(BorderFactory.createEmptyBorder(14,14,14,10));b.setFocusPainted(false);b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));b.setMaximumSize(new Dimension(Integer.MAX_VALUE,49));
             b.addActionListener(e->mostrar(opcion));menu.add(b);menu.add(Box.createVerticalStrut(4));botones.put(opcion,b);
@@ -38,7 +38,8 @@ public class MainDashboardView extends JFrame {
     private void mostrar(String nombre) {
         JPanel vista=vistas.get(nombre);
         if(vista==null){vista=switch(nombre){
-            case "Inicio"->new InicioView(usuario,this::mostrar);case "Socios"->new SocioView();case "Entrenadores"->new EntrenadorView();
+            case "Inicio"->new InicioView(usuario,this::mostrar);case "Socios"->new SocioView();case "Membresías"->new MembresiaView();
+            case "Asistencia"->new AsistenciaView();case "Rutinas"->new RutinaView();case "Entrenadores"->new EntrenadorView();
             case "Clases"->new ClaseView();case "Reservas"->new ReservaView();case "Equipos"->new EquiposView();case "Incidencias"->new IncidenciaView();
             case "Auditoría"->new AuditoriaView();case "Consultas"->new ConsultaIndicesView();case "Horarios"->new AgendaView();default->throw new IllegalArgumentException(nombre);
         };vistas.put(nombre,vista);contenido.add(vista,nombre);}
