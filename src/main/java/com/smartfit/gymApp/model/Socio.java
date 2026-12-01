@@ -1,53 +1,31 @@
 package com.smartfit.gymApp.model;
 
-import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-
-@Entity
-@Table(name = "socio")
+/** Socio del gimnasio. Se persiste con JDBC en SocioDAO (tabla socio, ver database/schema.sql). */
 public class Socio implements Comparable<Socio> {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_socio")
     private Long idSocio;
 
     @NotBlank
-    @Column(name = "codigo_socio", unique = true, nullable = false, length = 20)
     private String codigoSocio;
 
     @NotBlank
-    @Column(nullable = false, length = 100)
     private String nombre;
 
     @NotBlank
-    @Column(nullable = false, length = 100)
     private String apellido;
 
     @NotBlank
     @Size(min = 8, max = 8)
-    @Column(unique = true, nullable = false, length = 8)
     private String dni;
-
-    @Column(length = 15)
     private String telefono;
 
     @Email
-    @Column(length = 100)
     private String correo;
-
-    @Column(name = "fecha_nacimiento")
     private LocalDate fechaNacimiento;
-
-    @Column(length = 200)
     private String direccion;
-
-    @Column(name = "fecha_registro", updatable = false)
     private LocalDateTime fechaRegistro = LocalDateTime.now();
-
-    @Column(nullable = false)
     private Boolean activo = true;
 
     public Socio() {}

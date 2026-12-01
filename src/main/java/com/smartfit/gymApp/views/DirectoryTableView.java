@@ -41,11 +41,17 @@ abstract class DirectoryTableView extends JPanel {
     private SwingWorker<PageResult<Object[]>, Void> loadTask;
     private boolean busy;
     private String feedback = "";
+    private final boolean showStateFilter;
 
     private record Request(String text, Boolean active, int page) {}
 
     protected DirectoryTableView(String title, String description, String[] columns) {
+        this(title, description, columns, true);
+    }
+
+    protected DirectoryTableView(String title, String description, String[] columns, boolean showStateFilter) {
         super(new BorderLayout(0, 12));
+        this.showStateFilter = showStateFilter;
         setBackground(BACKGROUND);
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
@@ -83,6 +89,7 @@ abstract class DirectoryTableView extends JPanel {
             }
         });
         state.setPreferredSize(new Dimension(115, 34));
+        state.setVisible(showStateFilter);
         GridBagConstraints c = new GridBagConstraints();
         c.fill = GridBagConstraints.HORIZONTAL;
         c.weightx = 1;
@@ -243,7 +250,7 @@ abstract class DirectoryTableView extends JPanel {
     private void refreshData(boolean force) {
         if (busy) return;
         String text = search.getText().trim();
-        Boolean active = state.getSelectedIndex() == 0 ? null : state.getSelectedIndex() == 1;
+        Boolean active = !showStateFilter || state.getSelectedIndex() == 0 ? null : state.getSelectedIndex() == 1;
         Request request = new Request(text, active, page);
         if (request.equals(pendingRequest)) return;
         if (!force && request.equals(completedRequest) && System.nanoTime() - completedAt < CACHE_NANOS) {
@@ -335,7 +342,11 @@ abstract class DirectoryTableView extends JPanel {
                     refreshData(true);
                 } catch (Exception e) {
                     status.setText("Los cambios no se guardaron.");
-                    warn("No se pudo completar la operación. Revisa la conexión e inténtalo de nuevo.");
+                    Throwable failure = e.getCause() == null ? e : e.getCause();
+                    String message = failure.getMessage();
+                    warn(message == null || message.isBlank()
+                            ? "No se pudo completar la operación. Revisa la conexión e inténtalo de nuevo."
+                            : message);
                 }
             }
         }.execute();
@@ -365,13 +376,18 @@ abstract class DirectoryTableView extends JPanel {
     }
 
     protected final void addField(String title, JComponent component, int width) {
+        addField(title, component, width, 32);
+    }
+
+    /** Variante para controles de varias filas, como una lista con botones. */
+    protected final void addField(String title, JComponent component, int width, int height) {
         JPanel item = new JPanel(new BorderLayout(0, 5));
         item.setOpaque(false);
         JLabel text = label(title);
         text.setLabelFor(component);
         item.add(text, BorderLayout.NORTH);
         item.add(component, BorderLayout.CENTER);
-        item.setPreferredSize(new Dimension(width, text.getPreferredSize().height + 5 + 32));
+        item.setPreferredSize(new Dimension(width, text.getPreferredSize().height + 5 + height));
         form.add(item);
     }
 

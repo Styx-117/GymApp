@@ -106,9 +106,11 @@ CREATE TABLE IF NOT EXISTS public.membresia (
     id_plan      integer     NOT NULL REFERENCES public.plan(id_plan),
     fecha_inicio date        NOT NULL,
     fecha_fin    date        NOT NULL,
+    -- Solo se guarda la decisión administrativa. La vigencia (VENCIDA / POR_VENCER)
+    -- se calcula con fecha_fin al consultar, así nunca queda desactualizada.
     estado       varchar(20) NOT NULL DEFAULT 'ACTIVA',
     CONSTRAINT membresia_fechas_check CHECK (fecha_fin >= fecha_inicio),
-    CONSTRAINT membresia_estado_check CHECK (estado IN ('ACTIVA','VENCIDA','POR_VENCER','CANCELADA'))
+    CONSTRAINT membresia_estado_check CHECK (estado IN ('ACTIVA','CANCELADA'))
 );
 
 -- 7. Pago (RF07, trabajo futuro).
@@ -216,6 +218,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS asistencia_entrada_abierta_socio_idx
     ON public.asistencia (codigo_socio) WHERE hora_salida IS NULL;
 CREATE INDEX IF NOT EXISTS membresia_socio_inicio_idx   ON public.membresia (codigo_socio, fecha_inicio DESC);
 CREATE INDEX IF NOT EXISTS membresia_fecha_fin_idx      ON public.membresia (fecha_fin) WHERE estado <> 'CANCELADA';
+CREATE INDEX IF NOT EXISTS membresia_socio_fin_idx      ON public.membresia (codigo_socio, fecha_fin DESC) WHERE estado <> 'CANCELADA';
 CREATE INDEX IF NOT EXISTS pago_membresia_idx           ON public.pago (id_membresia);
+CREATE INDEX IF NOT EXISTS pago_fecha_idx               ON public.pago (fecha_pago);
+CREATE INDEX IF NOT EXISTS membresia_inicio_id_idx      ON public.membresia (fecha_inicio DESC, id_membresia DESC);
+CREATE INDEX IF NOT EXISTS rutina_fecha_id_idx          ON public.rutina (fecha_asignacion DESC, id_rutina DESC);
 CREATE INDEX IF NOT EXISTS rutina_socio_fecha_idx       ON public.rutina (codigo_socio, fecha_asignacion DESC);
 CREATE INDEX IF NOT EXISTS rutina_entrenador_idx        ON public.rutina (id_entrenador) WHERE id_entrenador IS NOT NULL;

@@ -51,6 +51,7 @@ Las credenciales **no** se guardan en el repositorio. Usa una de estas dos opcio
 - `database/schema.sql`: esquema completo (16 tablas, claves, restricciones e índices). Es idempotente y es la **única** fuente del esquema; Hibernate no lo modifica (`ddl-auto=none`).
 - `database/seed.sql`: datos de prueba (30 socios, 6 entrenadores, 10 clases con reservas y lista de espera, 12 equipos, 8 incidencias, planes, membresías, pagos, asistencias, rutinas y auditoría). Solo se cargan si la tabla `socio` está vacía. Desactívalos con `GYMAPP_DATABASE_SEED_DEMO_DATA=false`.
 - `database/reset.sql`: **borra todo** el esquema `public` para volver a crearlo desde cero.
+- `database/performance/`: carga de volumen, consultas con `EXPLAIN ANALYZE` y limpieza (ver *Rendimiento*).
 
 En cada inicio la aplicación ejecuta `schema.sql` y después `seed.sql`.
 
@@ -82,6 +83,24 @@ psql "$PG_CONNECTION_URI" -v ON_ERROR_STOP=1 -f database/reset.sql -f database/s
 
 ## Módulos
 
-Implementados: socios, entrenadores, clases, reservas con lista de espera, equipos, incidencias, auditoría, consultas con árboles (ABB/AVL) y agenda semanal.
+| Módulo | Requerimientos | Estructura de datos |
+|---|---|---|
+| Socios | RF01–RF05 | Arreglo + AVL (búsqueda por código) |
+| Membresías y pagos | RF06–RF08 | — (vigencia calculada por fechas) |
+| Clases y reservas | RF09–RF12, RF23 | Cola FIFO, lista de espera, lista circular, matriz de horarios |
+| Asistencia | RF13–RF14 | Lista doblemente enlazada (historial navegable) |
+| Rutinas | RF15–RF16 | Lista enlazada simple (secuencia ordenada de ejercicios) |
+| Equipos e incidencias | RF17–RF19, RF22 | ABB por código, cola de prioridad |
+| Auditoría | RF20 | Pila |
+| Consultas | RF24 | Visualización de ABB/AVL y recorridos |
 
-Trabajo futuro: membresías y pagos, asistencia y rutinas. Sus tablas y datos de prueba ya existen en la base, pero todavía no tienen pantalla.
+## Modelo de datos
+
+- El acceso a datos es solo JDBC (`repository/*DAO`). El esquema se define únicamente en `database/schema.sql`.
+- `membresia.estado` guarda solo `ACTIVA` o `CANCELADA`. La vigencia (`VENCIDA`, `POR_VENCER`) se calcula con `fecha_fin` al consultar, así que nunca queda desactualizada.
+- Un socio no puede registrar entrada sin una membresía vigente ni con otra entrada sin salida.
+- Los vínculos con el socio usan `codigo_socio` con `ON UPDATE CASCADE`, y las bajas de socio son lógicas (`activo=false`).
+
+## Rendimiento
+
+Con 50 000 socios y 1 000 000 de asistencias, todas las pantallas responden en menos de 60 ms (p50). Los resultados, los hallazgos y cómo repetir la prueba están en [`docs/RENDIMIENTO.md`](docs/RENDIMIENTO.md).

@@ -61,7 +61,7 @@ public class DatabaseBootstrap implements ApplicationRunner {
         return scripts;
     }
 
-    static List<String> splitStatements(String script) {
+    public static List<String> splitStatements(String script) {
         List<String> statements = new ArrayList<>();
         StringBuilder current = new StringBuilder();
         String dollarQuote = null;

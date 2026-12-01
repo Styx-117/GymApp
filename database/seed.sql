@@ -191,14 +191,11 @@ BEGIN
         ('Black Trimestral',  'Plan Black con descuento por pago trimestral',        3,  349.90),
         ('Black Anual',       'Plan Black con el mayor descuento por pago anual',   12, 1199.00);
 
+    -- estado guarda solo ACTIVA/CANCELADA; la vigencia se deduce de las fechas.
     INSERT INTO public.membresia (codigo_socio, id_plan, fecha_inicio, fecha_fin, estado)
     SELECT s.codigo_socio, p.id_plan, x.inicio,
            (x.inicio + make_interval(months => p.duracion_meses))::date - 1,
-           CASE
-               WHEN (x.inicio + make_interval(months => p.duracion_meses))::date - 1 < CURRENT_DATE THEN 'VENCIDA'
-               WHEN (x.inicio + make_interval(months => p.duracion_meses))::date - 1 <= CURRENT_DATE + 7 THEN 'POR_VENCER'
-               ELSE 'ACTIVA'
-           END
+           'ACTIVA'
     FROM public.socio s
     CROSS JOIN LATERAL (SELECT (s.id_socio - 1) % 4 + 1 AS plan_n,
                                CURRENT_DATE - ((s.id_socio * 7) % 35)::int AS inicio) x
@@ -207,9 +204,18 @@ BEGIN
 
     -- Los socios dados de baja conservan una membresía ya vencida.
     INSERT INTO public.membresia (codigo_socio, id_plan, fecha_inicio, fecha_fin, estado)
-    SELECT s.codigo_socio, 1, CURRENT_DATE - 75, CURRENT_DATE - 46, 'VENCIDA'
+    SELECT s.codigo_socio, 1, CURRENT_DATE - 75, CURRENT_DATE - 46, 'ACTIVA'
     FROM public.socio s
     WHERE NOT s.activo;
+
+    -- SM-0027 sigue activo pero su membresía venció hace 3 días: no puede registrar entrada.
+    UPDATE public.membresia
+    SET id_plan = 1, fecha_inicio = CURRENT_DATE - 33, fecha_fin = CURRENT_DATE - 3
+    WHERE codigo_socio = 'SM-0027';
+
+    -- Una membresía cancelada para mostrar que se conserva en el historial.
+    INSERT INTO public.membresia (codigo_socio, id_plan, fecha_inicio, fecha_fin, estado)
+    VALUES ('SM-0030', 2, CURRENT_DATE - 40, CURRENT_DATE - 11, 'CANCELADA');
 
     INSERT INTO public.pago (id_membresia, monto, fecha_pago, metodo_pago)
     SELECT m.id_membresia, p.precio, m.fecha_inicio,

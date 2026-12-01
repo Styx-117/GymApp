@@ -24,9 +24,13 @@ public class DashboardDAO {
                 +"count(*) FILTER(WHERE activo) activas FROM clase) c "
                 +"CROSS JOIN (SELECT count(*) FILTER(WHERE estado='CONFIRMADA') confirmadas,count(*) FILTER(WHERE estado='LISTA_ESPERA') espera FROM reserva_clase) r "
                 +"CROSS JOIN (SELECT count(*) FILTER(WHERE estado='PENDIENTE') pendientes,count(*) FILTER(WHERE estado='ATENDIDA') atendidas FROM incidencia) i "
-                +"CROSS JOIN (SELECT count(*) FILTER(WHERE fecha_fin BETWEEN ? AND ?) proximas,count(*) FILTER(WHERE fecha_fin<?) vencidas FROM membresia) m "
-                +"CROSS JOIN (SELECT count(*) FILTER(WHERE fecha=?) hoy,count(*) FILTER(WHERE fecha=? AND hora_entrada IS NOT NULL AND hora_salida IS NULL) en_sala FROM asistencia) a "
-                +"CROSS JOIN (SELECT COALESCE(sum(monto) FILTER(WHERE fecha_pago BETWEEN ? AND ?),0) total FROM pago) p";
+                // Por socio activo se mira solo su membresía no cancelada más reciente: una renovada no cuenta como vencida.
+                +"CROSS JOIN (SELECT count(*) FILTER(WHERE fin BETWEEN ? AND ?) proximas,count(*) FILTER(WHERE fin<?) vencidas "
+                +"FROM (SELECT max(mb.fecha_fin) fin FROM membresia mb JOIN socio so USING(codigo_socio) "
+                +"WHERE so.activo AND mb.estado<>'CANCELADA' GROUP BY mb.codigo_socio) ult) m "
+                // Los WHERE permiten usar los índices por fecha en vez de recorrer toda la tabla.
+                +"CROSS JOIN (SELECT count(*) hoy,count(*) FILTER(WHERE hora_entrada IS NOT NULL AND hora_salida IS NULL) en_sala FROM asistencia WHERE fecha=? AND fecha=?) a "
+                +"CROSS JOIN (SELECT COALESCE(sum(monto),0) total FROM pago WHERE fecha_pago BETWEEN ? AND ?) p";
             long[] n=new long[14];BigDecimal cobros;
             try(PreparedStatement s=c.prepareStatement(sql)) {
                 s.setQueryTimeout(15);s.setString(1,dia);s.setObject(2,hoy);s.setObject(3,hoy.plusDays(7));s.setObject(4,hoy);

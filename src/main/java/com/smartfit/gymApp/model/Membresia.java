@@ -15,7 +15,7 @@ public class Membresia {
     private int idPlan;
     private LocalDate fechaInicio;
     private LocalDate fechaFin;
-    private String estado; // ACTIVA, VENCIDA, POR_VENCER
+    private String estado; // Guardado: ACTIVA o CANCELADA. VENCIDA/POR_VENCER se calculan con las fechas.
 
 
     public Membresia(int idMembresia, String codigoSocio, int idPlan,
