@@ -1,8 +1,0 @@
-# Copia este archivo como "application-local.properties" (en esta misma carpeta)
-# y completa los valores. Ese archivo está en .gitignore: no se sube a GitHub.
-
-spring.datasource.url=jdbc:postgresql://HOST:5432/BASE?sslmode=require
-spring.datasource.username=USUARIO
-spring.datasource.password=CONTRASENA
-
-reniec.api.token=TU_TOKEN_DE_DECOLECTA
