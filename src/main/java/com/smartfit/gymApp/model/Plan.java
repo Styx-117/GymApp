@@ -1,7 +1,5 @@
 package com.smartfit.gymApp.model;
 
-import java.math.BigDecimal;
-
 //Representa un plan de membresia ofrecido por la sede (ej: mensual, trimestral, anual), con su precio y duracion.
 public class Plan {
 
@@ -9,9 +7,9 @@ public class Plan {
     private String nombre;
     private String descripcion;
     private int duracionMeses;
-    private BigDecimal precio;
+    private double precio;
 
-    public Plan(int idPlan, String nombre, String descripcion, int duracionMeses, BigDecimal precio) {
+    public Plan(int idPlan, String nombre, String descripcion, int duracionMeses, double precio) {
         this.idPlan = idPlan;
         this.nombre = nombre;
         this.descripcion = descripcion;
@@ -51,11 +49,11 @@ public class Plan {
         this.duracionMeses = duracionMeses;
     }
 
-    public BigDecimal getPrecio() {
+    public double getPrecio() {
         return precio;
     }
 
-    public void setPrecio(BigDecimal precio) {
+    public void setPrecio(double precio) {
         this.precio = precio;
     }
 

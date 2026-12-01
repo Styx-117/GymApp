@@ -39,6 +39,7 @@ Esta selección ejecuta las pruebas unitarias sin iniciar la aplicación ni cone
 - `.mvn`, `mvnw` y `mvnw.cmd`: Maven Wrapper.
 
 Maven genera `target` al compilar; esa carpeta se excluye del repositorio.
+<<<<<<< HEAD
 
 ## Módulos operativos
 
@@ -64,3 +65,5 @@ psql "$PG_CONNECTION_URI" -v ON_ERROR_STOP=1 -f database/performance_test.sql
 `PG_CONNECTION_URI` debe usar el formato nativo de PostgreSQL, por ejemplo `postgresql://usuario:contraseña@host:5432/base?sslmode=require` (sin el prefijo `jdbc:`).
 
 Los planes y tiempos que imprime PostgreSQL permiten comparar índices y latencia del servidor; no incluyen la latencia de red ni deben interpretarse como una garantía para otro hardware.
+=======
+>>>>>>> parent of 8c96a34 (dario enfermo pipipip)

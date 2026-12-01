@@ -1,5 +1,9 @@
 package com.smartfit.gymApp.model;
-/** Ejercicio del catálogo que puede asociarse, en orden, a distintas rutinas. */
+/**
+ * Esta clase representa un ejercico dentro de una rutina. Será un elemento
+ * clave para agregar ejercicios dentro de una Linked list o una lista doble
+ * y asi armar la rutina del cliente (Para RF16)
+ */
 public class Ejercicio {
 
     private int idEjercicio;

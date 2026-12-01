@@ -2,17 +2,22 @@ package com.smartfit.gymApp.model;
 
 import java.time.LocalDate;
 
-/** Representa una rutina asignada y su entrenador responsable. */
+/**
+ * Representa la rutina asignada a un socio. La secuencia de
+ * ejercicios en si se administraria mediante una lista enlazada netamente de ejercicios;
+ */
+
+//Nota: LocalDate se usaria para almacenar fechas
 public class Rutina {
 
     private int idRutina;
     private String codigoSocio;
     private String nombre;
     private LocalDate fechaAsignacion;
-    private Integer idEntrenador;
+    private int idEntrenador;
 
     public Rutina(int idRutina, String codigoSocio, String nombre,
-                   LocalDate fechaAsignacion, Integer idEntrenador) {
+                   LocalDate fechaAsignacion, int idEntrenador) {
         this.idRutina = idRutina;
         this.codigoSocio = codigoSocio;
         this.nombre = nombre;
@@ -52,11 +57,11 @@ public class Rutina {
         this.fechaAsignacion = fechaAsignacion;
     }
 
-    public Integer getIdEntrenador() {
+    public int getIdEntrenador() {
         return idEntrenador;
     }
 
-    public void setIdEntrenador(Integer idEntrenador) {
+    public void setIdEntrenador(int idEntrenador) {
         this.idEntrenador = idEntrenador;
     }
 

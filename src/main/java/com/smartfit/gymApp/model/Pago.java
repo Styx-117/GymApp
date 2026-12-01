@@ -1,7 +1,6 @@
 package com.smartfit.gymApp.model;
 
 import java.time.LocalDate;
-import java.math.BigDecimal;
 
 // Representa el pago de una membresia
 
@@ -9,12 +8,12 @@ public class Pago {
 
     private int idPago;
     private int idMembresia;
-    private BigDecimal monto;
+    private double monto;
     private LocalDate fechaPago;
     private String metodoPago; // EFECTIVO, TARJETA, TRANSFERENCIA.
 
 
-    public Pago(int idPago, int idMembresia, BigDecimal monto, LocalDate fechaPago, String metodoPago) {
+    public Pago(int idPago, int idMembresia, double monto, LocalDate fechaPago, String metodoPago) {
         this.idPago = idPago;
         this.idMembresia = idMembresia;
         this.monto = monto;
@@ -38,11 +37,11 @@ public class Pago {
         this.idMembresia = idMembresia;
     }
 
-    public BigDecimal getMonto() {
+    public double getMonto() {
         return monto;
     }
 
-    public void setMonto(BigDecimal monto) {
+    public void setMonto(double monto) {
         this.monto = monto;
     }
 

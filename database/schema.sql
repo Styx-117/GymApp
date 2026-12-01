@@ -19,8 +19,8 @@ CREATE SCHEMA IF NOT EXISTS public;
 CREATE TABLE IF NOT EXISTS public.asistencia (
     id_asistencia integer NOT NULL,
     codigo_socio character varying(20) NOT NULL,
-    fecha date NOT NULL DEFAULT CURRENT_DATE,
-    hora_entrada time without time zone NOT NULL,
+    fecha date DEFAULT CURRENT_DATE,
+    hora_entrada time without time zone,
     hora_salida time without time zone
 );
 
@@ -158,10 +158,10 @@ ALTER SEQUENCE public.cliente_id_cliente_seq OWNED BY public.cliente.id_cliente;
 CREATE TABLE IF NOT EXISTS public.ejercicio (
     id_ejercicio integer NOT NULL,
     nombre character varying(100) NOT NULL,
-    series integer NOT NULL,
-    repeticiones integer NOT NULL,
-    descanso_segundos integer NOT NULL,
-    grupo_muscular character varying(50) NOT NULL
+    series integer,
+    repeticiones integer,
+    descanso_segundos integer,
+    grupo_muscular character varying(50)
 );
 
 
@@ -275,10 +275,10 @@ ALTER SEQUENCE public.incidencia_id_incidencia_seq OWNED BY public.incidencia.id
 CREATE TABLE IF NOT EXISTS public.membresia (
     id_membresia integer NOT NULL,
     codigo_socio character varying(20) NOT NULL,
-    id_plan integer NOT NULL,
+    id_plan integer,
     fecha_inicio date NOT NULL,
     fecha_fin date NOT NULL,
-    estado character varying(20) NOT NULL DEFAULT 'ACTIVA'::character varying
+    estado character varying(20) DEFAULT 'ACTIVA'::character varying
 );
 
 
@@ -308,9 +308,9 @@ ALTER SEQUENCE public.membresia_id_membresia_seq OWNED BY public.membresia.id_me
 
 CREATE TABLE IF NOT EXISTS public.pago (
     id_pago integer NOT NULL,
-    id_membresia integer NOT NULL,
+    id_membresia integer,
     monto numeric(10,2) NOT NULL,
-    fecha_pago date NOT NULL DEFAULT CURRENT_DATE,
+    fecha_pago date DEFAULT CURRENT_DATE,
     metodo_pago character varying(20)
 );
 
@@ -409,11 +409,12 @@ ALTER SEQUENCE public.reserva_clase_id_reserva_seq OWNED BY public.reserva_clase
 CREATE TABLE IF NOT EXISTS public.rutina (
     id_rutina integer NOT NULL,
     codigo_socio character varying(20) NOT NULL,
-    nombre character varying(100) NOT NULL,
-    fecha_asignacion date NOT NULL DEFAULT CURRENT_DATE,
+    nombre character varying(100),
+    fecha_asignacion date DEFAULT CURRENT_DATE,
     id_entrenador integer
 );
 
+<<<<<<< HEAD
 --
 -- Name: rutina_ejercicio; Type: TABLE; Schema: public; Owner: -
 --
@@ -424,6 +425,8 @@ CREATE TABLE IF NOT EXISTS public.rutina_ejercicio (
     orden integer NOT NULL
 );
 
+=======
+>>>>>>> parent of 8c96a34 (dario enfermo pipipip)
 
 --
 -- Name: rutina_id_rutina_seq; Type: SEQUENCE; Schema: public; Owner: -
@@ -921,6 +924,7 @@ BEGIN
 END
 $ensure_constraint$;
 
+<<<<<<< HEAD
 --
 -- Name: asistencia asistencia_codigo_socio_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
@@ -968,6 +972,8 @@ BEGIN
     END IF;
 END
 $ensure_constraint$;
+=======
+>>>>>>> parent of 8c96a34 (dario enfermo pipipip)
 
 --
 -- Name: rutina rutina_id_entrenador_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
@@ -981,6 +987,7 @@ BEGIN
 END
 $ensure_constraint$;
 
+<<<<<<< HEAD
 --
 -- Name: rutina_ejercicio rutina_ejercicio_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
@@ -1073,11 +1080,14 @@ BEGIN
 END
 $ensure_constraint$;
 
+=======
+>>>>>>> parent of 8c96a34 (dario enfermo pipipip)
 
 --
 -- Name: usuario usuario_id_cliente_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
+<<<<<<< HEAD
 DO $ensure_constraint$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'usuario_id_cliente_fkey' AND conrelid = 'public.usuario'::regclass) THEN
@@ -1085,6 +1095,17 @@ BEGIN
     END IF;
 END
 $ensure_constraint$;
+=======
+ALTER TABLE ONLY public.usuario
+    ADD CONSTRAINT usuario_id_cliente_fkey FOREIGN KEY (id_cliente) REFERENCES public.cliente(id_cliente) ON DELETE SET NULL;
+
+
+--
+-- PostgreSQL database dump complete
+--
+
+\unrestrict tryrb6nx8NGS7tbtpdW630n9YsxgflC7YbA8UzHTfJYzlLv5kh9fuThTRkM9adS
+>>>>>>> parent of 8c96a34 (dario enfermo pipipip)
 
 CREATE INDEX IF NOT EXISTS asistencia_fecha_id_idx ON public.asistencia(fecha DESC,id_asistencia DESC);
 CREATE INDEX IF NOT EXISTS asistencia_socio_fecha_idx ON public.asistencia(codigo_socio,fecha DESC);

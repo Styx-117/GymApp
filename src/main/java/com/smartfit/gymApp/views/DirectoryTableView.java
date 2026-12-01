@@ -41,17 +41,11 @@ abstract class DirectoryTableView extends JPanel {
     private SwingWorker<PageResult<Object[]>, Void> loadTask;
     private boolean busy;
     private String feedback = "";
-    private final boolean showStateFilter;
 
     private record Request(String text, Boolean active, int page) {}
 
     protected DirectoryTableView(String title, String description, String[] columns) {
-        this(title, description, columns, true);
-    }
-
-    protected DirectoryTableView(String title, String description, String[] columns, boolean showStateFilter) {
         super(new BorderLayout(0, 12));
-        this.showStateFilter = showStateFilter;
         setBackground(BACKGROUND);
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
@@ -89,7 +83,6 @@ abstract class DirectoryTableView extends JPanel {
             }
         });
         state.setPreferredSize(new Dimension(115, 34));
-        state.setVisible(showStateFilter);
         GridBagConstraints c = new GridBagConstraints();
         c.fill = GridBagConstraints.HORIZONTAL;
         c.weightx = 1;
@@ -250,7 +243,7 @@ abstract class DirectoryTableView extends JPanel {
     private void refreshData(boolean force) {
         if (busy) return;
         String text = search.getText().trim();
-        Boolean active = !showStateFilter || state.getSelectedIndex() == 0 ? null : state.getSelectedIndex() == 1;
+        Boolean active = state.getSelectedIndex() == 0 ? null : state.getSelectedIndex() == 1;
         Request request = new Request(text, active, page);
         if (request.equals(pendingRequest)) return;
         if (!force && request.equals(completedRequest) && System.nanoTime() - completedAt < CACHE_NANOS) {
@@ -342,11 +335,7 @@ abstract class DirectoryTableView extends JPanel {
                     refreshData(true);
                 } catch (Exception e) {
                     status.setText("Los cambios no se guardaron.");
-                    Throwable failure = e.getCause() == null ? e : e.getCause();
-                    String message = failure.getMessage();
-                    warn(message == null || message.isBlank()
-                            ? "No se pudo completar la operación. Revisa la conexión e inténtalo de nuevo."
-                            : message);
+                    warn("No se pudo completar la operación. Revisa la conexión e inténtalo de nuevo.");
                 }
             }
         }.execute();
