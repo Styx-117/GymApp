@@ -93,6 +93,7 @@ public class ArbolAVL<T extends Comparable<T>> {
         raiz = insertar(raiz, dato);
         if (cambio) {
             bitacora.insert(posicion, "Insertado " + etiquetar(dato) + "\n");
+            recortarBitacora();
         }
         return cambio;
     }
@@ -151,6 +152,7 @@ public class ArbolAVL<T extends Comparable<T>> {
         raiz = eliminar(raiz, clave);
         if (cambio) {
             bitacora.insert(posicion, "Eliminado " + etiquetar(clave) + "\n");
+            recortarBitacora();
         }
         return cambio;
     }
@@ -196,6 +198,18 @@ public class ArbolAVL<T extends Comparable<T>> {
     
     private void log(String mensaje) {
         bitacora.append(mensaje).append('\n');
+    }
+
+    /**
+     * La bitácora es para visualizar operaciones recientes. Se limita para que cargar
+     * decenas de miles de socios no acumule megabytes de texto que nadie lee.
+     */
+    static final int MAX_BITACORA = 32_768;
+
+    private void recortarBitacora() {
+        if (bitacora.length() <= MAX_BITACORA) return;
+        int corte = bitacora.indexOf("\n", bitacora.length() - MAX_BITACORA / 2);
+        bitacora.delete(0, corte < 0 ? bitacora.length() : corte + 1);
     }
 
     public String getBitacora() {

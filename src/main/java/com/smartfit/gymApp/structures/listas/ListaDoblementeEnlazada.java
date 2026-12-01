@@ -63,4 +63,44 @@ public class ListaDoblementeEnlazada<T> {
     public boolean estaVacia() { return cabeza == null; }
     public int tamanio()      { return tamanio; }
     public void vaciar()      { cabeza = cola = null; tamanio = 0; }
+
+    /** Cursor que inicia en el primer elemento (el más antiguo si se insertó en orden). */
+    public Cursor cursorInicio() { return new Cursor(cabeza, 1); }
+
+    /** Cursor que inicia en el último elemento: acceso O(1) gracias a la referencia a la cola. */
+    public Cursor cursorFinal() { return new Cursor(cola, tamanio); }
+
+    /**
+     * Navegación bidireccional paso a paso. Cada movimiento es O(1) porque
+     * solo sigue el enlace anterior o siguiente del nodo actual.
+     */
+    public final class Cursor {
+        private NodoDoble<T> actual;
+        private int posicion;
+
+        private Cursor(NodoDoble<T> inicio, int posicion) {
+            this.actual = inicio;
+            this.posicion = inicio == null ? 0 : posicion;
+        }
+
+        public T actual() { return actual == null ? null : actual.getDato(); }
+        /** Posición 1..n del elemento actual; 0 si la lista está vacía. */
+        public int posicion() { return posicion; }
+        public boolean tieneSiguiente() { return actual != null && actual.getSiguiente() != null; }
+        public boolean tieneAnterior() { return actual != null && actual.getAnterior() != null; }
+
+        public T siguiente() {
+            if (!tieneSiguiente()) throw new java.util.NoSuchElementException("No hay un elemento siguiente.");
+            actual = actual.getSiguiente();
+            posicion++;
+            return actual.getDato();
+        }
+
+        public T anterior() {
+            if (!tieneAnterior()) throw new java.util.NoSuchElementException("No hay un elemento anterior.");
+            actual = actual.getAnterior();
+            posicion--;
+            return actual.getDato();
+        }
+    }
 }

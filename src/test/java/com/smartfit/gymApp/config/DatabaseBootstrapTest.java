@@ -52,10 +52,19 @@ class DatabaseBootstrapTest {
         List<String> schemaStatements = DatabaseBootstrap.splitStatements(schema);
         List<String> seedStatements = DatabaseBootstrap.splitStatements(seed);
 
-        assertEquals(42, schemaStatements.stream()
-                .filter(statement -> statement.contains("DO $ensure_constraint$"))
+        assertEquals(16, schemaStatements.stream()
+                .filter(statement -> statement.contains("CREATE TABLE IF NOT EXISTS"))
                 .count());
+        assertTrue(schemaStatements.stream().noneMatch(statement -> statement.contains("<<<<<<<")));
         assertEquals(3, seedStatements.size());
         assertTrue(seedStatements.get(1).startsWith("DO $seed$"));
+    }
+
+    @Test
+    void elReinicioSoloSeEjecutaCuandoSeSolicita() {
+        assertEquals(List.of("database/schema.sql", "database/seed.sql"), DatabaseBootstrap.scripts(false, true));
+        assertEquals(List.of("database/schema.sql"), DatabaseBootstrap.scripts(false, false));
+        assertEquals(List.of("database/reset.sql", "database/schema.sql", "database/seed.sql"),
+                DatabaseBootstrap.scripts(true, true));
     }
 }

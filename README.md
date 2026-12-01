@@ -39,31 +39,68 @@ Esta selección ejecuta las pruebas unitarias sin iniciar la aplicación ni cone
 - `.mvn`, `mvnw` y `mvnw.cmd`: Maven Wrapper.
 
 Maven genera `target` al compilar; esa carpeta se excluye del repositorio.
-<<<<<<< HEAD
+## Configurar la conexión
 
-## Módulos operativos
+Las credenciales **no** se guardan en el repositorio. Usa una de estas dos opciones:
 
-- **Membresías:** crea planes, asigna uno a un socio, registra el pago con el medio elegido y permite cancelar conservando su historial.
-- **Asistencia:** registra entradas y salidas; solo permite entrada a socios activos con membresía vigente.
-- **Rutinas:** asigna entrenador y una secuencia ordenada de ejercicios. El catálogo permite agregar ejercicios desde el módulo.
-- Los tres listados usan páginas de 50 filas. El bootstrap crea las claves foráneas, reglas e índices faltantes; `database/migrations/001_integridad_modulos.sql` también fuerza columnas obligatorias en instalaciones anteriores. Revisa antes valores nulos o incompatibles: la migración se detendrá sin borrar ni corregir registros.
+1. Copia `application-local.properties.example` como `application-local.properties` (en la raíz del proyecto) y completa la URL, el usuario, la contraseña y el token de RENIEC. Ese archivo está en `.gitignore`.
+2. O define las variables de entorno `GYMAPP_DB_URL`, `GYMAPP_DB_USER`, `GYMAPP_DB_PASSWORD` y `RENIEC_API_TOKEN`.
 
-## Inicialización automática de la base
+## Base de datos
 
-En cada inicio, la aplicación comprueba las tablas, secuencias, restricciones e índices definidos en `database/schema.sql` y crea los objetos que falten. Si la tabla `socio` está vacía, `database/seed.sql` genera datos sintéticos identificables como demostración: 10,000 socios con membresías, pagos y rutinas, 100,000 asistencias y 50,000 relaciones rutina-ejercicio. La carga se ejecuta una sola vez mientras existan socios y no crea cuentas de acceso.
+- `database/schema.sql`: esquema completo (16 tablas, claves, restricciones e índices). Es idempotente y es la **única** fuente del esquema; Hibernate no lo modifica (`ddl-auto=none`).
+- `database/seed.sql`: datos de prueba (30 socios, 6 entrenadores, 10 clases con reservas y lista de espera, 12 equipos, 8 incidencias, planes, membresías, pagos, asistencias, rutinas y auditoría). Solo se cargan si la tabla `socio` está vacía. Desactívalos con `GYMAPP_DATABASE_SEED_DEMO_DATA=false`.
+- `database/reset.sql`: **borra todo** el esquema `public` para volver a crearlo desde cero.
+- `database/performance/`: carga de volumen, consultas con `EXPLAIN ANALYZE` y limpieza (ver *Rendimiento*).
 
-La carga de demostración está pensada para desarrollo y evaluación. En despliegues con datos reales, desactívala con `GYMAPP_DATABASE_SEED_DEMO_DATA=false`. Los archivos SQL también pueden ejecutarse manualmente en orden: `database/schema.sql` y después `database/seed.sql`.
+En cada inicio la aplicación ejecuta `schema.sql` y después `seed.sql`.
 
-## Prueba de volumen PostgreSQL
+Cuentas de prueba que crea `seed.sql` (cámbialas antes de usar datos reales):
 
-`database/performance_test.sql` genera dentro de una transacción 10,000 socios, membresías y rutinas, 100,000 asistencias y datos asociados; ejecuta `EXPLAIN ANALYZE` con buffers y revierte las filas al final. Ejecútala **solo en una base desechable o de pruebas**:
+| Usuario      | Contraseña      |
+|--------------|-----------------|
+| `admin`      | `admin123`      |
+| `recepcion`  | `recepcion123`  |
+| `entrenador` | `entrenador123` |
 
-```bash
-psql "$PG_CONNECTION_URI" -v ON_ERROR_STOP=1 -f database/performance_test.sql
+### Reiniciar la base desde cero
+
+> ⚠️ Esto elimina todas las tablas y datos de la base configurada.
+
+Desde la aplicación (no necesita `psql`), en PowerShell:
+
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--gymapp.database.reset=true"
 ```
 
-`PG_CONNECTION_URI` debe usar el formato nativo de PostgreSQL, por ejemplo `postgresql://usuario:contraseña@host:5432/base?sslmode=require` (sin el prefijo `jdbc:`).
+O manualmente con `psql`:
 
-Los planes y tiempos que imprime PostgreSQL permiten comparar índices y latencia del servidor; no incluyen la latencia de red ni deben interpretarse como una garantía para otro hardware.
-=======
->>>>>>> parent of 8c96a34 (dario enfermo pipipip)
+```bash
+psql "$PG_CONNECTION_URI" -v ON_ERROR_STOP=1 -f database/reset.sql -f database/schema.sql -f database/seed.sql
+```
+
+`PG_CONNECTION_URI` usa el formato nativo de PostgreSQL, por ejemplo `postgresql://usuario:contraseña@host:5432/base?sslmode=require` (sin el prefijo `jdbc:`).
+
+## Módulos
+
+| Módulo | Requerimientos | Estructura de datos |
+|---|---|---|
+| Socios | RF01–RF05 | Arreglo + AVL (búsqueda por código) |
+| Membresías y pagos | RF06–RF08 | — (vigencia calculada por fechas) |
+| Clases y reservas | RF09–RF12, RF23 | Cola FIFO, lista de espera, lista circular, matriz de horarios |
+| Asistencia | RF13–RF14 | Lista doblemente enlazada (historial navegable) |
+| Rutinas | RF15–RF16 | Lista enlazada simple (secuencia ordenada de ejercicios) |
+| Equipos e incidencias | RF17–RF19, RF22 | ABB por código, cola de prioridad |
+| Auditoría | RF20 | Pila |
+| Consultas | RF24 | Visualización de ABB/AVL y recorridos |
+
+## Modelo de datos
+
+- El acceso a datos es solo JDBC (`repository/*DAO`). El esquema se define únicamente en `database/schema.sql`.
+- `membresia.estado` guarda solo `ACTIVA` o `CANCELADA`. La vigencia (`VENCIDA`, `POR_VENCER`) se calcula con `fecha_fin` al consultar, así que nunca queda desactualizada.
+- Un socio no puede registrar entrada sin una membresía vigente ni con otra entrada sin salida.
+- Los vínculos con el socio usan `codigo_socio` con `ON UPDATE CASCADE`, y las bajas de socio son lógicas (`activo=false`).
+
+## Rendimiento
+
+Con 50 000 socios y 1 000 000 de asistencias, todas las pantallas responden en menos de 60 ms (p50). Los resultados, los hallazgos y cómo repetir la prueba están en [`docs/RENDIMIENTO.md`](docs/RENDIMIENTO.md).

@@ -29,7 +29,7 @@
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-jpa</artifactId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
         </dependency>
 
         <dependency>
@@ -78,6 +78,7 @@
                 <includes>
                     <include>schema.sql</include>
                     <include>seed.sql</include>
+                    <include>reset.sql</include>
                 </includes>
             </resource>
         </resources>

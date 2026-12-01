@@ -26,7 +26,8 @@ public final class DirectorioSocios {
         String filtro = texto == null ? "" : texto.trim().toLowerCase(Locale.ROOT);
         ArregloSocios seleccion = socios.copiar();
         // La búsqueda exacta por código utiliza el índice balanceado.
-        Socio exacto = filtro.startsWith("sm-") ? buscarCodigo(filtro) : null;
+        // Si el texto tiene forma de código (p. ej. sm-0001) y existe, basta una búsqueda O(log n) en el AVL.
+        Socio exacto = filtro.matches("[a-z]{2,4}-\\d+") ? buscarCodigo(filtro) : null;
         ArregloSocios resultados = new ArregloSocios(32);
         for (int i = 0; i < seleccion.tamanio(); i++) {
             Socio s = seleccion.get(i);
