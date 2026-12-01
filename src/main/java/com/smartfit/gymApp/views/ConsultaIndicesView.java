@@ -48,7 +48,8 @@ public final class ConsultaIndicesView extends JPanel {
         norte.add(controles,BorderLayout.CENTER); norte.add(estado,BorderLayout.SOUTH); add(norte,BorderLayout.NORTH);
         JScrollPane visual = new JScrollPane(dibujo); visual.getViewport().setBackground(UI.PANEL); add(visual,BorderLayout.CENTER);
         JPanel sur = new JPanel(new BorderLayout()); sur.setOpaque(false); JPanel recorridos = UI.fila();
-        recorridos.add(pre); recorridos.add(in); recorridos.add(post); sur.add(recorridos,BorderLayout.NORTH);
+        recorridos.add(pre); recorridos.add(in); recorridos.add(post);
+        recorridos.add(dibujo.crearControlesVista()); sur.add(recorridos,BorderLayout.NORTH);
         resultado.setRows(7); sur.add(UI.scroll(resultado,"Consulta, recorridos y balanceo"),BorderLayout.CENTER); add(sur,BorderLayout.SOUTH);
         actualizar.addActionListener(e -> cargar()); tipo.addActionListener(e -> mostrar()); orden.addActionListener(e -> reconstruir());
         buscar.addActionListener(e -> consultar()); codigo.addActionListener(e -> consultar());
@@ -87,7 +88,6 @@ public final class ConsultaIndicesView extends JPanel {
     private void mostrar() {
         dibujo.setResaltado(null);
         dibujo.setRaiz(switch(tipo.getSelectedIndex()){case 0 -> avl.getRaizVisual();case 1 -> abb.getRaizVisual();default -> binario.getRaizVisual();});
-        SwingUtilities.invokeLater(() -> {if(dibujo.getParent() instanceof JViewport ventana)ventana.setViewPosition(new Point(Math.max(0,(dibujo.getWidth()-ventana.getWidth())/2),0));});
         resultado.setText(tipo.getSelectedIndex()==0 ? "Rotaciones: "+avl.getTotalRotaciones()+"\n"+avl.getBitacora() : "Consulta un código para ver los datos del registro. Desactivar retira su nodo del índice activo.");
     }
     private String clave(){return codigo.getText().trim().toUpperCase(Locale.ROOT);}
