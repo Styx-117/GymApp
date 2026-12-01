@@ -45,14 +45,17 @@ public final class ConexionBD {
 
     private static String setting(Properties properties,String key) {
         String env = System.getenv(key.replace('.','_').replace('-','_').toUpperCase(Locale.ROOT));
-        return first(System.getProperty(key), env, properties.getProperty(key));
+        String file = properties.getProperty(key);
+        // Un marcador ${...} sin resolver (fuera de Spring) equivale a "sin valor".
+        if (file != null && file.trim().startsWith("${")) file = null;
+        return first(System.getProperty(key), env, file);
     }
 
     static HikariConfig config(Function<String,String> settings, boolean springManaged) {
         String url=first(settings.apply("GYMAPP_DB_URL"),settings.apply("spring.datasource.url"));
         String user=first(settings.apply("GYMAPP_DB_USER"),settings.apply("spring.datasource.username"));
         String password=first(settings.apply("GYMAPP_DB_PASSWORD"),settings.apply("spring.datasource.password"));
-        if(url==null||user==null||password==null)throw new IllegalStateException("Falta configurar la conexion PostgreSQL.");
+        if(url==null||user==null||password==null)throw new IllegalStateException("Falta configurar la conexion PostgreSQL: define GYMAPP_DB_URL, GYMAPP_DB_USER y GYMAPP_DB_PASSWORD o crea application-local.properties (ver application-local.properties.example).");
         HikariConfig config=new HikariConfig();
         config.setJdbcUrl(url);config.setUsername(user);config.setPassword(password);
         config.setDriverClassName("org.postgresql.Driver");

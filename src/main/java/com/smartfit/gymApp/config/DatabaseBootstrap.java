@@ -1,5 +1,7 @@
 package com.smartfit.gymApp.config;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.io.ClassPathResource;
@@ -17,32 +19,46 @@ import java.util.List;
 
 @Component
 public class DatabaseBootstrap implements ApplicationRunner {
+    private static final Logger log = LoggerFactory.getLogger(DatabaseBootstrap.class);
+
     private final DataSource dataSource;
     private final boolean seedDemoData;
+    private final boolean reset;
 
     public DatabaseBootstrap(
             DataSource dataSource,
-            @Value("${gymapp.database.seed-demo-data:true}") boolean seedDemoData) {
+            @Value("${gymapp.database.seed-demo-data:true}") boolean seedDemoData,
+            @Value("${gymapp.database.reset:false}") boolean reset) {
         this.dataSource = dataSource;
         this.seedDemoData = seedDemoData;
+        this.reset = reset;
     }
 
     @Override
     public void run(ApplicationArguments args) {
         try (Connection connection = dataSource.getConnection();
              Statement statement = connection.createStatement()) {
-            List<String> scripts = seedDemoData
-                    ? List.of("database/schema.sql", "database/seed.sql")
-                    : List.of("database/schema.sql");
-            for (String scriptPath : scripts) {
+            if (reset) {
+                log.warn("gymapp.database.reset=true: se borrara TODO el esquema public y se volvera a crear.");
+            }
+            for (String scriptPath : scripts(reset, seedDemoData)) {
                 String script = new ClassPathResource(scriptPath).getContentAsString(StandardCharsets.UTF_8);
                 for (String sql : splitStatements(script)) {
                     statement.execute(sql);
                 }
+                log.info("Script aplicado: {}", scriptPath);
             }
         } catch (IOException | SQLException exception) {
             throw new IllegalStateException("No se pudo completar la inicializacion de la base de datos.", exception);
         }
+    }
+
+    static List<String> scripts(boolean reset, boolean seedDemoData) {
+        List<String> scripts = new ArrayList<>();
+        if (reset) scripts.add("database/reset.sql");
+        scripts.add("database/schema.sql");
+        if (seedDemoData) scripts.add("database/seed.sql");
+        return scripts;
     }
 
     static List<String> splitStatements(String script) {

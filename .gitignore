@@ -22,3 +22,7 @@ __pycache__/
 # Sistema operativo
 .DS_Store
 Thumbs.db
+
+# Credenciales locales
+application-local.properties
+.env
