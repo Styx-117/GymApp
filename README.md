@@ -5,7 +5,7 @@ Aplicación de escritorio para gestionar el gimnasio, desarrollada con Java, Swi
 ## Requisitos
 
 - JDK 21 o superior y `JAVA_HOME` configurado.
-- Acceso a la base PostgreSQL del gimnasio. Para crear las tablas, ejecuta `database/schema.sql` en una base nueva.
+- Acceso a una base PostgreSQL. Al iniciar la aplicación, se comprueba y completa el esquema con `database/schema.sql`.
 - Conexión a Internet para descargar las dependencias de Maven la primera vez.
 
 ## Ejecutar en Windows
@@ -45,7 +45,13 @@ Maven genera `target` al compilar; esa carpeta se excluye del repositorio.
 - **Membresías:** crea planes, asigna uno a un socio, registra el pago con el medio elegido y permite cancelar conservando su historial.
 - **Asistencia:** registra entradas y salidas; solo permite entrada a socios activos con membresía vigente.
 - **Rutinas:** asigna entrenador y una secuencia ordenada de ejercicios. El catálogo permite agregar ejercicios desde el módulo.
-- Los tres listados usan páginas de 50 filas. `database/migrations/001_integridad_modulos.sql` agrega claves foráneas, reglas e índices a bases existentes; ejecútala una vez después de revisar datos huérfanos, nulos o valores incompatibles, que detendrían la migración sin borrar ni corregir registros.
+- Los tres listados usan páginas de 50 filas. El bootstrap crea las claves foráneas, reglas e índices faltantes; `database/migrations/001_integridad_modulos.sql` también fuerza columnas obligatorias en instalaciones anteriores. Revisa antes valores nulos o incompatibles: la migración se detendrá sin borrar ni corregir registros.
+
+## Inicialización automática de la base
+
+En cada inicio, la aplicación comprueba las tablas, secuencias, restricciones e índices definidos en `database/schema.sql` y crea los objetos que falten. Si la tabla `socio` está vacía, `database/seed.sql` genera datos sintéticos identificables como demostración: 10,000 socios con membresías, pagos y rutinas, 100,000 asistencias y 50,000 relaciones rutina-ejercicio. La carga se ejecuta una sola vez mientras existan socios y no crea cuentas de acceso.
+
+La carga de demostración está pensada para desarrollo y evaluación. En despliegues con datos reales, desactívala con `GYMAPP_DATABASE_SEED_DEMO_DATA=false`. Los archivos SQL también pueden ejecutarse manualmente en orden: `database/schema.sql` y después `database/seed.sql`.
 
 ## Prueba de volumen PostgreSQL
 
